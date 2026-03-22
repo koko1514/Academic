@@ -93,3 +93,24 @@ class Session(models.Model):
             name = f"Copy of {self.name}"
             )
         return super(Session, self).copy(default=d)
+
+    def open_wizard(self):
+        view = self.env.ref('academic.create_attendee_form')
+        wizard = self.env['academic.create.attendee.wizard'].create({
+            # "session_id": self.id,
+            "session_ids": [(4, id) for id in self.ids], # 1,2,3 => [(4,1),(4,2),(4,3)]
+        })
+
+        return {
+            "name": "Add Attendee",
+            "type": "ir.actions.act_window",
+            "view_type": "form",
+            "view_mode": "form",
+            "res_model": "academic.create.attendee.wizard",
+            "views": [(view.id, "form")],
+            "view_id": view.id,
+            "target": "new",
+            "res_id": wizard.id,
+            "context": self.env.context,
+        }
+        
